@@ -7,7 +7,7 @@
 <title>Deadlock Build Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Bree+Serif&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=6">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -81,10 +81,10 @@
       <p class="hint">Taxa de vitória do seu herói contra cada inimigo e junto com cada aliado (todas as lanes).</p>
     </div>
     <div class="card">
-      <p class="eyebrow">Contra este time</p>
-      <h2>Itens <mark>recomendados</mark></h2>
-      <div class="legend"><span><i style="background:var(--weapon)"></i>Arma</span><span><i style="background:var(--vitality)"></i>Vitalidade</span><span><i style="background:var(--spirit)"></i>Spirit</span><span>+pp = quanto o item ganha mais que o normal contra esses inimigos</span></div>
-      <div class="tiers" id="counters"></div>
+      <p class="eyebrow">Contra cada inimigo</p>
+      <h2>Counters por <mark>inimigo</mark></h2>
+      <div class="legend"><span><i style="background:var(--weapon)"></i>Arma</span><span><i style="background:var(--vitality)"></i>Vitalidade</span><span><i style="background:var(--spirit)"></i>Spirit</span><span>+pp = quanto o item rende a mais que o normal, com o seu herói, contra aquele inimigo</span></div>
+      <div class="ecs" id="counters"></div>
     </div>
     <div class="two">
       <div class="card">
@@ -105,6 +105,7 @@
   <footer>Dados: <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> (partidas dos últimos 30 dias, atualizados continuamente). São estatísticas de correlação: use como guia, não como regra. A busca ao vivo só acha partidas que aparecem na aba "Assistir" do jogo (cerca das 200 em destaque); se não achar, escolha os heróis clicando.</footer>
 </div>
 
-<script src="assets/js/app.js?v=6"></script>
+<script src="assets/js/counters.js?v=1"></script>
+<script src="assets/js/app.js?v=7"></script>
 </body>
 </html>

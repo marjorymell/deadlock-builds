@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const store = { get(k){ try { return JSON.parse(localStorage.getItem('dbl_'+k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem('dbl_'+k, JSON.stringify(v)); } catch {} } };
 const getJ = async (path) => { const r = await fetch(API + path); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 
-let heroes = [], heroById = {}, items = {}, account = store.get('account');
+let heroes = [], heroById = {}, items = {}, itemByName = {}, account = store.get('account');
 const state = { me: store.get('me') ? [store.get('me')] : [], ally: [], enemy: [] };
 let threat = new Set();
 const max = { me: 1, ally: 5, enemy: 6 };
@@ -214,13 +214,28 @@ async function run() {
       return `<div class="tier"><h3>Tier ${t}</h3>${top.map(r => itemRow(r.item_id, `<span class="hint">${pct(r.wins / r.matches)}</span>`, 'vitória')).join('') || '<div class="hint">—</div>'}</div>`;
     }).join('');
 
-    /* counters */
-    $('counters').innerHTML = [1, 2, 3, 4].map(t => {
-      const list = Object.entries(scores).filter(([i, s]) => items[i].tier === t && s.s > 0.004).sort((a, b) => b[1].s - a[1].s).slice(0, 5);
-      return `<div class="tier"><h3>Tier ${t}</h3>${list.map(([i, s]) => {
-        const best = s.per.filter(p => p.s > 0.004).sort((a, b) => b.s * W(b.h) - a.s * W(a.h)).slice(0, 2).map(p => esc(heroById[p.h]?.name) + (threat.has(p.h) ? ' (forte)' : '')).join(', ');
-        return itemRow(i, `<span class="pos">${pp(s.s)}</span>`, best ? 'bom contra ' + best : '');
-      }).join('') || '<div class="hint">Nada se destaca neste tier.</div>'}</div>`;
+    /* counters por inimigo, no estilo da lista: categoria -> itens */
+    const lift = {};
+    for (const [i, s] of Object.entries(scores)) for (const p of s.per) (lift[p.h] ||= {})[i] = p.s;
+    const chip = (name, h) => {
+      const id = itemByName[name], it = items[id];
+      const x = id != null ? lift[h]?.[id] : undefined;
+      const val = x == null ? '' : `<b class="${x > 0.002 ? 'pos' : x < -0.002 ? 'neg' : 'hint'}">${pp(x)}</b>`;
+      return `<span class="chip ${esc(it?.slot || '')}">${it ? `<img src="${esc(it.img)}" alt="">` : ''}<span>${esc(name)}</span>${val}</span>`;
+    };
+    const order = [...state.enemy].sort((a, b) => threat.has(b) - threat.has(a));
+    $('counters').innerHTML = order.map(h => {
+      const hero = heroById[h], c = (window.COUNTERS || {})[hero?.name];
+      const listed = new Set((c?.groups || []).flatMap(g => g[1]).concat(c?.avoid || []));
+      const extra = Object.entries(lift[h] || {}).filter(([i, x]) => x > 0.006 && items[i].tier >= 2 && !listed.has(items[i].name)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i]) => items[i].name);
+      const groups = (c?.groups || []).map(([label, list]) => `<div class="eg"><div class="egl">${esc(label)}</div><div class="chips">${list.map(n => chip(n, h)).join('')}</div></div>`).join('');
+      return `<div class="ec ${threat.has(h) ? 'strong' : ''}">
+        <div class="ech"><img src="${esc(hero?.img)}" alt=""><div><b>${esc(hero?.name)}</b>${threat.has(h) ? '<span class="tag">Forte</span>' : ''}<div class="src">${c ? (c.source === 'dados' ? 'Sugestão pelos dados, confira no jogo' : 'Lista de counters') : 'Sem lista para este herói ainda'}</div></div></div>
+        ${groups}
+        ${c?.avoid?.length ? `<div class="eg avoid"><div class="egl">Não compre</div><div class="chips">${c.avoid.map(n => chip(n, h)).join('')}</div></div>` : ''}
+        ${c?.tip ? `<p class="tip">${esc(c.tip)}</p>` : ''}
+        ${extra.length ? `<div class="eg extra"><div class="egl">Os dados também apontam</div><div class="chips">${extra.map(n => chip(n, h)).join('')}</div></div>` : ''}
+      </div>`;
     }).join('');
 
     /* evitar */
@@ -243,7 +258,7 @@ async function run() {
     const [hs, its] = await Promise.all([getJ('/v1/assets/heroes?only_active=true'), getJ('/v1/assets/items')]);
     heroes = hs.filter(h => h.player_selectable && !h.disabled && (!h.in_development || h.development_state === 'release')).map(h => ({ id: h.id, name: h.name, img: h.images?.icon_image_small_webp || h.images?.icon_image_small || '' })).sort((a, b) => a.name.localeCompare(b.name));
     heroes.forEach(h => heroById[h.id] = h);
-    for (const it of its) if (it.type === 'upgrade' && it.shopable && it.item_tier >= 1 && it.item_tier <= 4) items[it.id] = { name: it.name, tier: it.item_tier, cost: it.cost, slot: it.item_slot_type, img: it.shop_image_webp || it.image_webp || it.image || '' };
+    for (const it of its) if (it.type === 'upgrade' && it.shopable && it.item_tier >= 1 && it.item_tier <= 4) { items[it.id] = { name: it.name, tier: it.item_tier, cost: it.cost, slot: it.item_slot_type, img: it.shop_image_webp || it.image_webp || it.image || '' }; itemByName[it.name] = it.id; }
     state.me = state.me.filter(id => heroById[id]);
     $('rank').value = store.get('rank') || '';
     $('mode').value = store.get('mode') || 'unranked';

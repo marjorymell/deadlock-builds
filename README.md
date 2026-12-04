@@ -12,7 +12,7 @@ Hero and item stats come from [deadlock-api.com](https://deadlock-api.com), a fr
 
 ## Features
 
-- **Items against this team.** Items that perform better than usual against the enemies in the match, with the reason (*good against Haze, Wraith*).
+- **Counters per enemy.** For each enemy, counter items grouped by what they answer (*Anti-Heal: Decay, Toxic Bullets*, *Anti-Ult: Counterspell*), items to avoid and short tips, from a community counter list in [`assets/js/counters.js`](assets/js/counters.js). Each item shows how much better or worse it does for your hero against that enemy in the data, plus up to three extra items the data points to. Heroes missing from the list are filled from the data.
 - **Pro build.** What top-rank players (Eternus, falling back to Ascendant+ for less played heroes) buy with your hero, split into early, mid and late game, in buy order, with pick rate and typical buy time.
 - **Base build.** The most bought items for your hero, by tier.
 - **Avoid this match.** Common base-build items that do worse than usual against this team.
@@ -55,6 +55,7 @@ cd deadlock-builds
 ```
 index.html            page layout
 assets/css/style.css  styles (dark theme, responsive down to phone width)
+assets/js/counters.js counter items per enemy hero (edit this to change the list)
 assets/js/app.js      hero picker, API calls, scoring and rendering
 ```
 
